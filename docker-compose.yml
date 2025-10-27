@@ -1,0 +1,24 @@
+version: '3.8'
+services:
+  web:
+    build: ./src
+    container_name: chem_web
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    environment:
+      - REDIS_BROKER=redis://redis:6379/0
+  worker:
+    build: ./src
+    container_name: chem_worker
+    command: celery -A app.celery_app.celery worker --loglevel=info
+    depends_on:
+      - redis
+    environment:
+      - REDIS_BROKER=redis://redis:6379/0
+  redis:
+    image: redis:7-alpine
+    container_name: chem_redis
+    ports:
+      - "6379:6379"
